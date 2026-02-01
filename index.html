@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linguix | Süni İntellektli Tərcüməçi</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2225%22 fill=%22%236366f1%22/><text y=%2275%22 x=%2220%22 font-size=%2285%22 font-weight=%22900%22 fill=%22white%22 font-family=%22'Segoe UI', Roboto, sans-serif%22>L</text></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body { 
+            margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a; color: #1e293b;
+        }
+
+        .container {
+            background: #ffffff; width: 90%; max-width: 440px;
+            padding: 55px 40px; border-radius: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5); text-align: center;
+        }
+
+        .brand {
+            font-size: 38px; font-weight: 800;
+            background: linear-gradient(90deg, #6366f1, #a855f7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 8px; letter-spacing: -2px;
+        }
+
+        .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 35px; font-weight: 500; }
+
+        .input-wrapper {
+            background: #f8fafc; border-radius: 20px; padding: 5px;
+            margin-bottom: 15px; border: 2px solid #f1f5f9;
+        }
+
+        .input-wrapper:focus-within {
+            background: #ffffff; border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        input {
+            width: 100%; padding: 18px 20px; background: none;
+            border: none; outline: none; font-size: 16px; color: #0f172a;
+        }
+
+        button {
+            width: 100%; padding: 18px; border-radius: 20px; border: none;
+            background: #6366f1; color: white; font-size: 16px; font-weight: 700;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        button:hover { background: #4f46e5; transform: translateY(-2px); }
+
+        #result-area {
+            margin-top: 30px; padding: 25px; background: #f8fafc;
+            border-radius: 25px; min-height: 100px; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            border: 1px solid #f1f5f9;
+        }
+
+        .res-text { font-size: 20px; font-weight: 600; color: #334155; margin: 0; line-height: 1.5; }
+
+        .speak-btn {
+            margin-top: 15px; background: #ffffff; border: 1px solid #e2e8f0;
+            width: 42px; height: 42px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .loader {
+            width: 22px; height: 22px; border: 3px solid #cbd5e1;
+            border-top: 3px solid #6366f1; border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="brand">Linguix</div>
+        <div class="subtitle">Süni İntellektli Tərcümə Təcrübəsi</div>
+        
+        <div class="input-wrapper">
+            <input type="text" id="word" placeholder="Mətni bura daxil edin..." autocomplete="off">
+        </div>
+
+        <button onclick="translateNow()">Tərcümə et</button>
+
+        <div id="result-area">
+            <p class="res-text" id="res">Nəticə burada görünəcək</p>
+            <div id="voice-btn" style="display: none;" class="speak-btn" onclick="speakResult()">🔊</div>
+        </div>
+    </div>
+
+    <script>
+        async function translateNow() {
+            const text = document.getElementById('word').value;
+            const resDiv = document.getElementById('res');
+            const voiceBtn = document.getElementById('voice-btn');
+            
+            if(!text.trim()) return;
+
+            resDiv.innerHTML = '<div class="loader"></div>';
+            voiceBtn.style.display = "none";
+
+            try {
+                const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|az`);
+                const data = await response.json();
+                
+                resDiv.innerText = data.responseData.translatedText;
+                voiceBtn.style.display = "flex";
+            } catch (error) {
+                resDiv.innerText = "Bağlantı xətası.";
+            }
+        }
+
+        function speakResult() {
+            const text = document.getElementById('res').innerText;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tr-TR'; 
+            window.speechSynthesis.speak(utterance);
+        }
+
+        document.getElementById('word').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') translateNow();
+        });
+    </script>
+
+</body>
+</html>
